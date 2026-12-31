@@ -16,6 +16,10 @@
 | 选号参考 | 「往期复盘」展示与拟合线最接近的一期真实开奖。「随机示例」独立抽取一组号码。点开复式可查看补充号码和注数计算。 |
 | 开奖历史 | 按期号或日期检索。点按一期开奖结果查看该期红球或前区的和值、奇偶比与跨度。 |
 
+### 大乐透后区高级模式
+
+仓库另附[本地 MATLAB 模型及回测说明](matlab/README.md)。在根目录执行 `node matlab/report.js`，打开 `dist/dlt-back.html` 可比较模型和简单频次法在相同 100 期内的表现。报告使用已保存的计算结果，生成报告不需要 MATLAB。高级模式独立于微信小程序，历史回测没有显示出预测优势。
+
 ## 数据与更新
 
 双色球使用[中国福彩网开奖数据](https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=200&pageNo=1&pageSize=100&systemType=PC)，大乐透使用[中国体彩网开奖数据](https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry?gameNo=85&provinceId=0&pageSize=100&isVerify=1&pageNo=1)。页面底部标明数据截止日期。开奖记录以发行机构公告为准。
