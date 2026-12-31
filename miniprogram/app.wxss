@@ -1,0 +1,19 @@
+page {
+  background: #f4f7f6;
+  color: #152d29;
+  font: 28rpx/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+view, text, input, image, canvas { box-sizing: border-box; }
+image { display: block; flex-shrink: 0; }
+.row, .between, .center { display: flex; align-items: center; }
+.between { justify-content: space-between; }
+.center { justify-content: center; }
+.bold { font-weight: 650; }
+.muted { color: #697e79; }
+.accent { color: #007966; }
+.small { font-size: 24rpx; }
+.tiny { font-size: 22rpx; }
+.ic { width: 32rpx; height: 32rpx; }
+.tap:active { opacity: .65; }

@@ -1,0 +1,14 @@
+{
+  "description": "彩球笔记 · 双色球与大乐透历史数据分析",
+  "projectname": "mythos",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "setting": {
+    "es6": true,
+    "urlCheck": true,
+    "postcss": true,
+    "minified": true,
+    "enhance": true
+  }
+}

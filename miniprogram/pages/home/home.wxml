@@ -1,0 +1,191 @@
+<view class="bar" style="padding-top:{{status}}px">
+  <view class="row brand" style="height:{{titleBar}}px">
+    <image class="logo" src="/assets/logo.svg" />
+    <text>彩球笔记</text>
+  </view>
+  <view class="between switcher">
+    <view class="row">
+      <view class="game tap {{game === 'ssq' ? 'active' : ''}}" data-game="ssq" bindtap="changeGame">双色球</view>
+      <view class="game tap {{game === 'dlt' ? 'active' : ''}}" data-game="dlt" bindtap="changeGame">大乐透</view>
+    </view>
+    <view class="row refresh tap accent" bindtap="update">
+      <image class="ic {{busy ? 'spin' : ''}}" src="/assets/refresh.svg" />
+      <text>{{busy ? '更新中' : '更新数据'}}</text>
+    </view>
+  </view>
+</view>
+
+<view class="body" style="padding-top:calc({{status + titleBar}}px + 110rpx)">
+  <block wx:if="{{tab === 'trend'}}">
+    <view class="hero tap" bindtap="switchTab" data-tab="archive">
+      <image class="waves" src="/assets/waves.svg" mode="scaleToFill" />
+      <view class="between hero-head">
+        <view class="row"><view class="pulse"></view><text class="bold">第 {{latest.issue}} 期</text></view>
+        <view class="row date"><text>{{latest.date}} 周{{latest.week}}</text><image class="ic white-arrow" src="/assets/arrow.svg" /></view>
+      </view>
+      <view class="balls between">
+        <view wx:for="{{latest.balls}}" wx:key="key" class="ball center {{item.type}}">{{item.value}}</view>
+      </view>
+      <view class="between metrics">
+        <view class="row">{{config.front}}和值<text>{{latest.total}}</text></view><view class="line"></view>
+        <view class="row">奇偶比<text>{{latest.parity}}</text></view><view class="line"></view>
+        <view class="row">跨度<text>{{latest.span}}</text></view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="between">
+        <view class="row tap" bindtap="changeZone">
+          <text class="heading">{{zone === 'front' ? config.front : config.back}}和值</text>
+          <image class="ic gap" src="/assets/down.svg" />
+        </view>
+        <view class="row segments">
+          <view wx:for="{{periods}}" wx:key="*this" class="seg tap {{item === period ? 'chosen' : ''}}" data-period="{{item}}" bindtap="changePeriod">{{item}}期</view>
+        </view>
+      </view>
+      <view class="between legend tiny muted">
+        <view class="row"><view class="actual"></view>实际和值<view class="fitted"></view>线性拟合</view>
+        <text>均值 {{fit.mean}}</text>
+      </view>
+
+      <canvas type="2d" id="trend" class="plot" bindtap="pickPoint"></canvas>
+      <view wx:if="{{chartError}}" class="note small muted">图表不可用，样本和值范围为 {{fit.range}}。</view>
+      <view wx:if="{{point}}" class="between point small">
+        <text>第 {{point.issue}} 期</text><text class="accent">实际 {{point.actual}}</text><text>拟合 {{point.fitted}}</text>
+      </view>
+      <view class="formula-box">
+        <view class="between tap" bindtap="toggleFormula">
+          <view class="row"><text class="math">ƒx</text><text class="equation">{{fit.formula}}</text></view>
+          <view class="row"><text class="small">R² {{fit.r2}}</text><image class="ic gap {{formulaOpen ? 'turn' : ''}}" src="/assets/down.svg" /></view>
+        </view>
+        <view wx:if="{{formulaOpen}}" class="method">
+          <view class="bold">最小二乘直线拟合</view>
+          <view>x 从 1 到 {{period}}，按开奖时间由早到晚排列。ŷ 为该期{{zone === 'front' ? config.front : config.back}}号码之和的拟合值。</view>
+          <view>实际范围 {{fit.range}}，平均绝对误差 {{fit.mae}}。R² 越接近 0，直线能解释的历史波动越少。</view>
+          <view>横轴显示期号末三位。点按走势可对照当期数值。拟合只描述所选期数，不推算未来开奖。</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="between">
+        <view class="row tap" bindtap="changeZone">
+          <text class="heading">{{zone === 'front' ? config.front : config.back}}分布</text>
+          <image class="ic gap" src="/assets/down.svg" />
+        </view>
+        <view class="row segments">
+          <view class="seg tap {{mode === 'count' ? 'chosen' : ''}}" data-mode="count" bindtap="changeMode">出现次数</view>
+          <view class="seg tap {{mode === 'miss' ? 'chosen' : ''}}" data-mode="miss" bindtap="changeMode">遗漏期数</view>
+        </view>
+      </view>
+      <view class="note muted small" wx:if="{{selected === -1}}">近 {{period}} 期 · {{mode === 'count' ? '颜色越深，出现越多' : '从最新一期起，连续未开的期数'}} </view>
+      <view class="note accent small" wx:if="{{selected !== -1}}">{{stats[selected].number}} 号 · 出现 {{stats[selected].count}} 次（{{stats[selected].rate}}%）· 遗漏 {{stats[selected].gap}} 期</view>
+      <view class="grid">
+        <view wx:for="{{stats}}" wx:key="number" class="cell tap tint{{item.level}} {{index === selected ? 'picked' : ''}}" data-index="{{index}}" bindtap="chooseNumber">
+          <view class="bold">{{item.number}}</view>
+          <view class="tiny">{{item.value}}</view>
+        </view>
+      </view>
+      <view class="tiny muted explain">上方为号码，下方为{{mode === 'count' ? '出现次数' : '遗漏期数'}}。点按号码查看详情。</view>
+    </view>
+    <view class="between panel go tap" data-tab="picks" bindtap="switchTab">
+      <view class="row"><image class="ic" src="/assets/picks-on.svg" /><text class="bold accent gap">查看单式和常见复式</text></view>
+      <image class="ic" src="/assets/arrow.svg" />
+    </view>
+  </block>
+
+  <block wx:if="{{tab === 'picks'}}">
+    <view class="between plan-filters">
+      <view class="row segments">
+        <view class="seg tap {{kind === 'sample' ? 'chosen' : ''}}" data-kind="sample" bindtap="changeKind">往期复盘</view>
+        <view class="seg tap {{kind === 'random' ? 'chosen' : ''}}" data-kind="random" bindtap="changeKind">随机示例</view>
+      </view>
+      <view class="row segments">
+        <view wx:for="{{periods}}" wx:key="*this" class="seg tap {{item === period ? 'chosen' : ''}}" data-period="{{item}}" bindtap="changePeriod">{{item}}期</view>
+      </view>
+    </view>
+    <view class="hero">
+      <image class="waves" src="/assets/waves.svg" mode="scaleToFill" />
+      <view class="between hero-head">
+        <view class="row bold">{{kind === 'random' ? '随机单式' : '单式样本'}}<text class="label">{{single.label}}</text></view>
+        <view wx:if="{{kind === 'random'}}" class="row shuffle tap" bindtap="shuffle"><image class="ic" src="/assets/shuffle.svg" /><text class="gap">换一组</text></view>
+        <view wx:if="{{kind === 'sample'}}" class="date">第 {{example.issue}} 期开奖</view>
+      </view>
+      <view class="balls between">
+        <view wx:for="{{single.balls}}" wx:key="key" class="ball center {{item.type}}">{{item.value}}</view>
+      </view>
+      <view class="between metrics">
+        <view class="row">{{config.front}}和值<text>{{single.total}}</text></view><view class="line"></view>
+        <view class="row">奇偶比<text>{{single.parity}}</text></view><view class="line"></view>
+        <view class="row">跨度<text>{{single.span}}</text></view>
+      </view>
+    </view>
+    <view class="rule row">
+      <image class="ic" src="/assets/info.svg" />
+      <text wx:if="{{kind === 'random'}}">单式独立随机生成。点按复式可查看补充号码和注数算法。</text>
+      <text wx:if="{{kind === 'sample'}}">这期的两区和值与当期拟合值综合偏差最小。下方按近 {{period}} 期出现次数补号，演示复式组合。</text>
+    </view>
+    <view class="panel">
+      <view class="between"><text class="heading">常见复式</text><text class="muted small">4 种组合</text></view>
+      <view class="option tap" wx:for="{{options}}" wx:key="label" data-label="{{item.label}}" bindtap="toggleOption">
+        <view class="between">
+          <view class="row bold"><text class="spec">{{item.label}}</text>{{item.name}}</view>
+          <view class="row muted small"><text>{{item.bets}} 注</text><image class="ic gap {{openPlan === item.label ? 'turn' : ''}}" src="/assets/down.svg" /></view>
+        </view>
+        <view class="row mini-balls">
+          <view wx:for="{{item.balls}}" wx:for-item="ball" wx:key="key" class="mini center {{ball.type}}">{{ball.value}}</view>
+        </view>
+        <view wx:if="{{openPlan === item.label}}" class="detail small">
+          <view>在单式上加{{item.added}}</view>
+          <view>{{item.count}} = {{item.bets}} 注</view>
+        </view>
+      </view>
+      <view class="muted small rules">{{config.rule}}组合数 C(n, k) 表示从 n 个号码里任选 k 个的选法数。</view>
+    </view>
+    <view class="panel">
+      <view class="heading">单式和值对照</view>
+      <view class="compare between muted small"><text>区域</text><text>本组</text><text wx:if="{{kind === 'sample'}}">当期拟合</text><text>近 {{period}} 期均值</text></view>
+      <view class="compare between"><text>{{config.front}}</text><text>{{sampleComparison.first}}</text><text wx:if="{{kind === 'sample'}}">{{example.frontFit}}</text><text>{{sampleComparison.frontMean}}</text></view>
+      <view class="compare between"><text>{{config.back}}</text><text>{{sampleComparison.last}}</text><text wx:if="{{kind === 'sample'}}">{{example.backFit}}</text><text>{{sampleComparison.backMean}}</text></view>
+      <view wx:if="{{kind === 'sample'}}" class="explain muted small">将两区的绝对偏差分别除以该区可能的和值极差，再相加比较。这里只回顾已开奖样本，不预测下一期。</view>
+    </view>
+  </block>
+
+  <block wx:if="{{tab === 'archive'}}">
+    <view class="row search">
+      <image class="ic" src="/assets/search.svg" />
+      <input class="search-field" value="{{query}}" maxlength="10" confirm-type="search" placeholder="查找期号或日期，如 {{latest.issue}}" bindinput="search" />
+    </view>
+    <view class="between archive-info muted small">
+      <text>{{config.source}}</text><text>{{query ? '匹配 ' : '共 '}}{{matches}} 期</text>
+    </view>
+    <view class="panel archive">
+      <view class="empty center muted" wx:if="{{matches === 0}}">在已收录的 {{total}} 期内未找到记录</view>
+      <view class="draw tap" wx:for="{{history}}" wx:key="issue" data-issue="{{item.issue}}" bindtap="toggleDraw">
+        <view class="between">
+          <text class="bold">第 {{item.issue}} 期</text>
+          <view class="row muted small">{{item.date}} 周{{item.week}}<image class="ic gap {{openIssue === item.issue ? 'turn' : ''}}" src="/assets/down.svg" /></view>
+        </view>
+        <view class="between past">
+          <view wx:for="{{item.balls}}" wx:for-item="ball" wx:key="key" class="mini center {{ball.type}}">{{ball.value}}</view>
+        </view>
+        <view class="between detail small" wx:if="{{item.issue === openIssue}}">
+          <text>{{config.front}}和值 {{item.total}}</text><text>奇偶比 {{item.parity}}</text><text>跨度 {{item.span}}</text>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{more}}" class="more center accent tap bold" bindtap="moreDraws">再看 20 期<image class="ic gap" src="/assets/down.svg" /></view>
+  </block>
+
+  <view class="foot muted tiny">
+    <view>{{config.source}} · 数据截至 {{latest.date}}</view>
+    <view>仅供统计学习，历史数据不能预测开奖结果。</view>
+  </view>
+</view>
+
+<view class="nav between">
+  <view wx:for="{{tabs}}" wx:key="id" class="nav-item center tap {{tab === item.id ? 'current' : ''}}" data-tab="{{item.id}}" bindtap="switchTab">
+    <image class="tab-icon" src="/assets/{{item.id}}{{tab === item.id ? '-on' : ''}}.svg" />
+    <text>{{item.title}}</text>
+  </view>
+</view>

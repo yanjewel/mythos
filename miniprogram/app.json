@@ -1,0 +1,12 @@
+{
+  "pages": ["pages/home/home"],
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarTitleText": "彩球笔记",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4f7f6",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
