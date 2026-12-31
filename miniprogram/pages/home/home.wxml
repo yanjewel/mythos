@@ -1,27 +1,34 @@
 <view class="bar" style="padding-top:{{status}}px">
+  <image class="koi cap" src="/assets/koi.svg" mode="scaleToFill" aria-hidden="true" />
   <view class="row brand" style="height:{{titleBar}}px">
     <image class="logo" src="/assets/logo.svg" />
     <text>彩球笔记</text>
   </view>
-  <view class="between switcher">
-    <view class="row">
-      <view class="game tap {{game === 'ssq' ? 'active' : ''}}" data-game="ssq" bindtap="changeGame">双色球</view>
-      <view class="game tap {{game === 'dlt' ? 'active' : ''}}" data-game="dlt" bindtap="changeGame">大乐透</view>
-    </view>
-    <view class="row refresh tap accent" bindtap="update">
-      <image class="ic {{busy ? 'spin' : ''}}" src="/assets/refresh.svg" />
-      <text>{{busy ? '更新中' : '更新数据'}}</text>
-    </view>
+</view>
+<view class="banner">
+  <image class="koi" src="/assets/koi.svg" mode="scaleToFill" />
+  <view class="blessing">
+    <view class="wish">锦鲤迎福</view>
+    <view class="motto">岁岁如意，好运常伴</view>
+  </view>
+</view>
+<view class="between switcher {{tab === 'trend' ? 'joined' : ''}}" style="top:{{status + titleBar}}px">
+  <view class="row">
+    <view class="game tap {{game === 'ssq' ? 'active' : ''}}" data-game="ssq" bindtap="changeGame">双色球</view>
+    <view class="game tap {{game === 'dlt' ? 'active' : ''}}" data-game="dlt" bindtap="changeGame">大乐透</view>
+  </view>
+  <view class="row refresh tap accent" bindtap="update">
+    <image class="ic {{busy ? 'spin' : ''}}" src="/assets/refresh.svg" />
+    <text>{{busy ? '更新中' : '更新数据'}}</text>
   </view>
 </view>
 
-<view class="body" style="padding-top:calc({{status + titleBar}}px + 110rpx)">
+<view class="body">
   <block wx:if="{{tab === 'trend'}}">
-    <view class="hero tap" bindtap="switchTab" data-tab="archive">
-      <image class="waves" src="/assets/waves.svg" mode="scaleToFill" />
+    <view class="hero draw-ticket tap" bindtap="switchTab" data-tab="archive">
       <view class="between hero-head">
         <view class="row"><view class="pulse"></view><text class="bold">第 {{latest.issue}} 期</text></view>
-        <view class="row date"><text>{{latest.date}} 周{{latest.week}}</text><image class="ic white-arrow" src="/assets/arrow.svg" /></view>
+        <view class="row date"><text>{{latest.date}} 周{{latest.week}}</text><image class="ic gap" src="/assets/arrow.svg" /></view>
       </view>
       <view class="balls between">
         <view wx:for="{{latest.balls}}" wx:key="key" class="ball center {{item.type}}">{{item.value}}</view>
@@ -105,7 +112,6 @@
       </view>
     </view>
     <view class="hero">
-      <image class="waves" src="/assets/waves.svg" mode="scaleToFill" />
       <view class="between hero-head">
         <view class="row bold">{{kind === 'random' ? '随机单式' : '单式样本'}}<text class="label">{{single.label}}</text></view>
         <view wx:if="{{kind === 'random'}}" class="row shuffle tap" bindtap="shuffle"><image class="ic" src="/assets/shuffle.svg" /><text class="gap">换一组</text></view>

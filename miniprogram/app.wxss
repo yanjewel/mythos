@@ -1,6 +1,6 @@
 page {
-  background: #f4f7f6;
-  color: #152d29;
+  background: #f9f2e8;
+  color: #422822;
   font: 28rpx/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
@@ -11,8 +11,8 @@ image { display: block; flex-shrink: 0; }
 .between { justify-content: space-between; }
 .center { justify-content: center; }
 .bold { font-weight: 650; }
-.muted { color: #697e79; }
-.accent { color: #007966; }
+.muted { color: #88695c; }
+.accent { color: #b83122; }
 .small { font-size: 24rpx; }
 .tiny { font-size: 22rpx; }
 .ic { width: 32rpx; height: 32rpx; }

@@ -3,9 +3,11 @@
   "window": {
     "navigationStyle": "custom",
     "navigationBarTitleText": "彩球笔记",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#f4f7f6",
-    "backgroundTextStyle": "dark"
+    "navigationBarTextStyle": "white",
+    "navigationBarBackgroundColor": "#ce3029",
+    "backgroundColor": "#f9f2e8",
+    "backgroundColorTop": "#ce3029",
+    "backgroundTextStyle": "light"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"

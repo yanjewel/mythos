@@ -50,11 +50,11 @@ function draw(canvas, width, height, dpr, fit, rows, selected) {
 
   ctx.font = '11px sans-serif'
   ctx.textAlign = 'right'
-  ctx.fillStyle = '#728883'
+  ctx.fillStyle = '#95756b'
   ctx.textBaseline = 'middle'
   for (let i = 0; i <= 4; i++) {
     const v = min + step * i
-    stroke([[left, y(v)], [right, y(v)]], '#dce7e3', .8, i ? [3, 3] : [])
+    stroke([[left, y(v)], [right, y(v)]], '#eedfd6', .8, i ? [3, 3] : [])
     ctx.fillText(String(v), left - 6, y(v))
     const idx = Math.round(i * last / 4)
     ctx.textAlign = i === 0 ? 'left' : i === 4 ? 'right' : 'center'
@@ -64,27 +64,27 @@ function draw(canvas, width, height, dpr, fit, rows, selected) {
 
   const points = vals.map((v, i) => [x(i), y(v)])
   const shade = ctx.createLinearGradient(0, top, 0, bottom)
-  shade.addColorStop(0, 'rgba(3,169,136,.23)')
-  shade.addColorStop(1, 'rgba(3,169,136,.015)')
+  shade.addColorStop(0, 'rgba(221,68,53,.23)')
+  shade.addColorStop(1, 'rgba(221,68,53,.015)')
   ctx.lineJoin = 'round'
-  stroke(points, '#00997e', vals.length <= 30 ? 1.9 : 1.4)
+  stroke(points, '#dd4435', vals.length <= 30 ? 1.9 : 1.4)
   ctx.lineTo(right, bottom)
   ctx.lineTo(left, bottom)
   ctx.closePath()
   ctx.fillStyle = shade
   ctx.fill()
-  stroke([[left, y(fit.fitted[0])], [right, y(fit.fitted[last])]], '#f19d35', 1.9, [5, 4])
+  stroke([[left, y(fit.fitted[0])], [right, y(fit.fitted[last])]], '#cd8d26', 1.9, [5, 4])
   if (vals.length <= 30) {
     vals.forEach((_, i) => {
-      spot(i, 2.5, '#00997e')
-      spot(i, 1.1, '#ffffff')
+      spot(i, 2.5, '#dd4435')
+      spot(i, 1.1, '#fffeda')
     })
   }
-  if (selected >= 0) stroke([[x(selected), top], [x(selected), bottom]], '#6a9489', 1, [3, 3])
+  if (selected >= 0) stroke([[x(selected), top], [x(selected), bottom]], '#95756b', 1, [3, 3])
   const pin = selected >= 0 ? selected : last
-  spot(pin, 7, 'rgba(0,148,116,.15)')
-  spot(pin, 4.7, '#ffffff')
-  spot(pin, 3.4, '#007b64')
+  spot(pin, 7, 'rgba(221,68,53,.15)')
+  spot(pin, 4.7, '#fffeda')
+  spot(pin, 3.4, '#dd4435')
 }
 
 module.exports = { draw, closest, scale }
